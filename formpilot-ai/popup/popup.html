@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>FormPilot AI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Header -->
+  <div class="popup-header">
+    <div class="popup-brand">
+      <div class="popup-logo">✨</div>
+      <span class="popup-title">FormPilot AI</span>
+    </div>
+    <button class="popup-settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-dot ready" id="statusDot"></div>
+    <span class="status-text" id="statusText">Ready</span>
+  </div>
+
+  <!-- Content -->
+  <div class="popup-content">
+    <!-- No Profile State -->
+    <div id="noProfileState" class="no-profile-state" style="display:none;">
+      <div class="no-profile-state-icon">👤</div>
+      <h3>No Profile Set Up</h3>
+      <p>Create your profile to start auto-filling forms.</p>
+      <button class="action-btn action-btn-primary" id="setupProfileBtn">🚀 Set Up Profile</button>
+    </div>
+
+    <!-- Main State -->
+    <div id="mainState">
+      <!-- Profile Selector -->
+      <div class="profile-selector">
+        <div class="profile-selector-label">Active Profile</div>
+        <select class="profile-dropdown" id="profileDropdown">
+          <option value="">Loading...</option>
+        </select>
+      </div>
+
+      <!-- Page Info -->
+      <div class="page-info">
+        <div class="page-info-label">Current Page</div>
+        <div class="page-info-value" id="pageInfoValue">
+          <span class="page-info-badge none" id="pageInfoBadge">Checking...</span>
+        </div>
+      </div>
+
+      <!-- Analysis Summary (shown after analyzing) -->
+      <div class="analysis-summary" id="analysisSummary" style="display:none;">
+        <div class="analysis-stat">
+          <span class="analysis-stat-label">📝 Total questions</span>
+          <span class="analysis-stat-value info" id="totalQuestions">0</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="analysis-stat-label">✅ Can auto-fill</span>
+          <span class="analysis-stat-value success" id="autoFillCount">0</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="analysis-stat-label">⚠️ Need review</span>
+          <span class="analysis-stat-value warning" id="reviewCount">0</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="analysis-stat-label">❓ Need your input</span>
+          <span class="analysis-stat-value" id="missingCount">0</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button class="action-btn action-btn-primary" id="fillFormBtn" disabled>
+        ✨ Fill Form
+      </button>
+      <button class="action-btn action-btn-secondary" id="analyzeBtn" style="display:none;">
+        🔍 Analyze Form
+      </button>
+
+      <!-- Quick Links -->
+      <div class="quick-links">
+        <button class="quick-link" id="linkProfile">
+          <span class="quick-link-icon">👤</span>
+          <span>Edit Profile</span>
+        </button>
+        <button class="quick-link" id="linkHistory">
+          <span class="quick-link-icon">📋</span>
+          <span>History</span>
+        </button>
+        <button class="quick-link" id="linkPrivacy">
+          <span class="quick-link-icon">🔒</span>
+          <span>Privacy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../profiles/profile-schema.js"></script>
+  <script src="../storage/profile-store.js"></script>
+  <script src="../storage/settings-store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

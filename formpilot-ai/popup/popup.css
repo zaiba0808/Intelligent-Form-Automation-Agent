@@ -1,0 +1,374 @@
+/* ============================================================
+   FormPilot AI — Popup Styles
+   Compact, premium popup matching the options page theme
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --fp-brand-primary: #7c3aed;
+  --fp-brand-secondary: #6366f1;
+  --fp-brand-accent: #a78bfa;
+  --fp-brand-gradient: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #818cf8 100%);
+  --fp-brand-glow: rgba(124, 58, 237, 0.3);
+  --fp-bg-primary: #0b0f1a;
+  --fp-bg-secondary: #111827;
+  --fp-bg-tertiary: #1e293b;
+  --fp-text-primary: #f1f5f9;
+  --fp-text-secondary: #94a3b8;
+  --fp-text-tertiary: #64748b;
+  --fp-border: #1e293b;
+  --fp-shadow-glow: 0 0 20px rgba(124,58,237,0.2);
+  --fp-success: #10b981;
+  --fp-warning: #f59e0b;
+  --fp-error: #ef4444;
+  --fp-hover-bg: #1e293b;
+}
+
+[data-theme="light"] {
+  --fp-bg-primary: #f8f9fc;
+  --fp-bg-secondary: #ffffff;
+  --fp-bg-tertiary: #f1f5f9;
+  --fp-text-primary: #0f172a;
+  --fp-text-secondary: #475569;
+  --fp-text-tertiary: #94a3b8;
+  --fp-border: #e2e8f0;
+  --fp-hover-bg: #f1f5f9;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--fp-bg-primary);
+  color: var(--fp-text-primary);
+  width: 380px;
+  min-height: 480px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--fp-border);
+  background: var(--fp-bg-secondary);
+}
+
+.popup-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.popup-logo {
+  width: 32px;
+  height: 32px;
+  background: var(--fp-brand-gradient);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: var(--fp-shadow-glow);
+}
+
+.popup-title {
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--fp-brand-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.popup-settings-btn {
+  background: none;
+  border: none;
+  color: var(--fp-text-tertiary);
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.popup-settings-btn:hover {
+  color: var(--fp-text-primary);
+  background: var(--fp-hover-bg);
+}
+
+/* ── Status Bar ── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--fp-bg-secondary);
+  border-bottom: 1px solid var(--fp-border);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fp-text-tertiary);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-dot.ready { background: var(--fp-success); }
+.status-dot.detected { background: var(--fp-brand-primary); }
+.status-dot.filling { background: var(--fp-warning); animation: pulse 0.8s ease-in-out infinite; }
+.status-dot.error { background: var(--fp-error); animation: none; }
+.status-dot.no-profile { background: var(--fp-warning); animation: none; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+.status-text {
+  font-size: 0.82rem;
+  color: var(--fp-text-secondary);
+}
+
+/* ── Content ── */
+.popup-content {
+  padding: 16px 20px;
+}
+
+/* ── Profile Selector ── */
+.profile-selector {
+  margin-bottom: 16px;
+}
+
+.profile-selector-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fp-text-tertiary);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.profile-dropdown {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--fp-bg-tertiary);
+  border: 1.5px solid var(--fp-border);
+  border-radius: 10px;
+  color: var(--fp-text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.profile-dropdown:focus {
+  border-color: var(--fp-brand-primary);
+}
+
+/* ── Page Info ── */
+.page-info {
+  padding: 14px;
+  background: var(--fp-bg-tertiary);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.page-info-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fp-text-tertiary);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.page-info-value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-info-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.page-info-badge.google {
+  background: rgba(66, 133, 244, 0.15);
+  color: #60a5fa;
+}
+
+.page-info-badge.microsoft {
+  background: rgba(0, 120, 212, 0.15);
+  color: #38bdf8;
+}
+
+.page-info-badge.none {
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--fp-text-tertiary);
+}
+
+/* ── Analysis Summary ── */
+.analysis-summary {
+  padding: 14px;
+  background: var(--fp-bg-tertiary);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--fp-border);
+}
+
+.analysis-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.85rem;
+}
+
+.analysis-stat + .analysis-stat {
+  border-top: 1px solid var(--fp-border);
+}
+
+.analysis-stat-label {
+  color: var(--fp-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analysis-stat-value {
+  font-weight: 600;
+}
+
+.analysis-stat-value.success { color: var(--fp-success); }
+.analysis-stat-value.warning { color: var(--fp-warning); }
+.analysis-stat-value.info { color: var(--fp-brand-accent); }
+
+/* ── Action Button ── */
+.action-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.action-btn:active {
+  transform: scale(0.97);
+}
+
+.action-btn-primary {
+  background: var(--fp-brand-gradient);
+  color: #fff;
+  box-shadow: var(--fp-shadow-glow);
+}
+
+.action-btn-primary:hover {
+  box-shadow: 0 0 28px rgba(124,58,237,0.4);
+  transform: translateY(-1px);
+}
+
+.action-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.action-btn-secondary {
+  background: var(--fp-bg-tertiary);
+  color: var(--fp-text-primary);
+  border: 1.5px solid var(--fp-border);
+}
+
+.action-btn-secondary:hover {
+  border-color: var(--fp-text-tertiary);
+}
+
+/* ── Quick Links ── */
+.quick-links {
+  border-top: 1px solid var(--fp-border);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.quick-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+  color: var(--fp-text-secondary);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.quick-link:hover {
+  background: var(--fp-hover-bg);
+  color: var(--fp-text-primary);
+}
+
+.quick-link-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* ── No Profile State ── */
+.no-profile-state {
+  text-align: center;
+  padding: 32px 20px;
+}
+
+.no-profile-state-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.no-profile-state h3 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.no-profile-state p {
+  font-size: 0.85rem;
+  color: var(--fp-text-secondary);
+  margin-bottom: 20px;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--fp-border); border-radius: 2px; }

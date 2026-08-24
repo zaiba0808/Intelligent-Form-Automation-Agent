@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormPilot AI — Settings & Profile</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">✨</div>
+        <div class="sidebar-brand-text">
+          <h1>FormPilot AI</h1>
+          <span>Smart Form Filling</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Setup</div>
+        <a class="nav-item active" data-page="onboarding" href="#">
+          <span class="nav-item-icon">🚀</span>
+          <span>Onboarding</span>
+        </a>
+
+        <div class="nav-section-label">Profile</div>
+        <a class="nav-item" data-page="profiles" href="#">
+          <span class="nav-item-icon">👥</span>
+          <span>Profiles</span>
+        </a>
+        <a class="nav-item" data-page="edit-profile" href="#">
+          <span class="nav-item-icon">✏️</span>
+          <span>Edit Profile</span>
+        </a>
+
+        <div class="nav-section-label">Configuration</div>
+        <a class="nav-item" data-page="settings-general" href="#">
+          <span class="nav-item-icon">⚙️</span>
+          <span>General</span>
+        </a>
+        <a class="nav-item" data-page="settings-ai" href="#">
+          <span class="nav-item-icon">🤖</span>
+          <span>AI Settings</span>
+        </a>
+        <a class="nav-item" data-page="settings-privacy" href="#">
+          <span class="nav-item-icon">🔒</span>
+          <span>Privacy</span>
+        </a>
+        <a class="nav-item" data-page="settings-appearance" href="#">
+          <span class="nav-item-icon">🎨</span>
+          <span>Appearance</span>
+        </a>
+
+        <div class="nav-section-label">Data</div>
+        <a class="nav-item" data-page="history" href="#">
+          <span class="nav-item-icon">📋</span>
+          <span>History</span>
+        </a>
+        <a class="nav-item" data-page="data-management" href="#">
+          <span class="nav-item-icon">💾</span>
+          <span>Data Management</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="nav-item" data-page="about" style="cursor:pointer;">
+          <span class="nav-item-icon">ℹ️</span>
+          <span>About</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content" id="mainContent">
+
+      <!-- ═══════════ ONBOARDING WIZARD ═══════════ -->
+      <section class="page-section active" id="page-onboarding">
+        <div class="wizard-container">
+          <!-- Progress -->
+          <div class="wizard-progress" id="wizardProgress"></div>
+
+          <!-- Step Info -->
+          <div class="wizard-step-info" id="wizardStepInfo">
+            <div class="step-label"></div>
+            <h3></h3>
+            <p></p>
+          </div>
+
+          <!-- Wizard Panels -->
+          <div id="wizardPanels">
+
+            <!-- Welcome -->
+            <div class="wizard-panel" data-step="welcome" style="display:none;">
+              <div class="welcome-hero">
+                <div class="welcome-logo">✨</div>
+                <h2>Welcome to FormPilot AI</h2>
+                <p>Let's create your personal form-filling profile. You only need to enter this information once. FormPilot will reuse it when filling future forms.</p>
+                <div class="welcome-features">
+                  <div class="welcome-feature"><span class="feature-icon">🎯</span> Auto-fill Google Forms</div>
+                  <div class="welcome-feature"><span class="feature-icon">📝</span> Auto-fill Microsoft Forms</div>
+                  <div class="welcome-feature"><span class="feature-icon">🔒</span> Data stays on your device</div>
+                  <div class="welcome-feature"><span class="feature-icon">🧠</span> AI-powered matching</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal -->
+            <div class="wizard-panel" data-step="personal" style="display:none;">
+              <div class="card">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-fullName">Full Name</label>
+                    <input class="form-input" type="text" id="w-fullName" data-field="personal.fullName" placeholder="Enter your full name" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-preferredName">Preferred Name <span class="optional">(optional)</span></label>
+                    <input class="form-input" type="text" id="w-preferredName" data-field="personal.preferredName" placeholder="Name you go by" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label class="form-label" for="w-firstName">First Name</label>
+                    <input class="form-input" type="text" id="w-firstName" data-field="personal.firstName" placeholder="First name" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-middleName">Middle Name <span class="optional">(opt)</span></label>
+                    <input class="form-input" type="text" id="w-middleName" data-field="personal.middleName" placeholder="Middle name" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-lastName">Last Name</label>
+                    <input class="form-input" type="text" id="w-lastName" data-field="personal.lastName" placeholder="Last name" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label class="form-label" for="w-dateOfBirth">Date of Birth</label>
+                    <input class="form-input" type="date" id="w-dateOfBirth" data-field="personal.dateOfBirth" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-gender">Gender</label>
+                    <input class="form-input" type="text" id="w-gender" data-field="personal.gender" placeholder="Your gender" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-age">Age <span class="optional">(opt)</span></label>
+                    <input class="form-input" type="number" id="w-age" data-field="personal.age" placeholder="Age" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div class="wizard-panel" data-step="education" style="display:none;">
+              <div class="card">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-usn">USN / Seat Number</label>
+                    <input class="form-input" type="text" id="w-usn" data-field="education.usn" placeholder="University Seat Number" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-college">College</label>
+                    <input class="form-input" type="text" id="w-college" data-field="education.college" placeholder="College name" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-university">University</label>
+                    <input class="form-input" type="text" id="w-university" data-field="education.university" placeholder="University name" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-course">Course</label>
+                    <input class="form-input" type="text" id="w-course" data-field="education.course" placeholder="e.g., Bachelor of Engineering" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-branch">Branch / Major</label>
+                    <input class="form-input" type="text" id="w-branch" data-field="education.branch" placeholder="e.g., Computer Science" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-department">Department <span class="optional">(opt)</span></label>
+                    <input class="form-input" type="text" id="w-department" data-field="education.department" placeholder="Department name" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label class="form-label" for="w-semester">Semester</label>
+                    <input class="form-input" type="text" id="w-semester" data-field="education.semester" placeholder="Current sem" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-yearOfStudy">Year of Study</label>
+                    <input class="form-input" type="text" id="w-yearOfStudy" data-field="education.yearOfStudy" placeholder="e.g., 3rd Year" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-graduationYear">Graduation Year</label>
+                    <input class="form-input" type="text" id="w-graduationYear" data-field="education.graduationYear" placeholder="e.g., 2027" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="wizard-panel" data-step="contact" style="display:none;">
+              <div class="card">
+                <div class="form-group">
+                  <label class="form-label" for="w-email">Email Address</label>
+                  <input class="form-input" type="email" id="w-email" data-field="contact.email" placeholder="your.email@example.com" />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-phone">Mobile Number</label>
+                    <input class="form-input" type="tel" id="w-phone" data-field="contact.phone" placeholder="+91 XXXXX XXXXX" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-alternatePhone">Alternate Mobile <span class="optional">(opt)</span></label>
+                    <input class="form-input" type="tel" id="w-alternatePhone" data-field="contact.alternatePhone" placeholder="+91 XXXXX XXXXX" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div class="wizard-panel" data-step="address" style="display:none;">
+              <div class="card">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-house">House / Building</label>
+                    <input class="form-input" type="text" id="w-house" data-field="address.house" placeholder="House no. or building" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-street">Street</label>
+                    <input class="form-input" type="text" id="w-street" data-field="address.street" placeholder="Street name" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-area">Area / Locality</label>
+                    <input class="form-input" type="text" id="w-area" data-field="address.area" placeholder="Area or locality" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-city">City</label>
+                    <input class="form-input" type="text" id="w-city" data-field="address.city" placeholder="Your city" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-district">District</label>
+                    <input class="form-input" type="text" id="w-district" data-field="address.district" placeholder="Your district" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-state">State</label>
+                    <input class="form-input" type="text" id="w-state" data-field="address.state" placeholder="Your state" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-country">Country</label>
+                    <input class="form-input" type="text" id="w-country" data-field="address.country" placeholder="Your country" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-pincode">Pincode / ZIP</label>
+                    <input class="form-input" type="text" id="w-pincode" data-field="address.pincode" placeholder="Postal code" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional / Identity -->
+            <div class="wizard-panel" data-step="additional" style="display:none;">
+              <div class="sensitive-note">
+                <span class="sensitive-note-icon">🔒</span>
+                <div>
+                  <strong>These fields are optional and sensitive.</strong><br/>
+                  They are stored locally on your device and masked by default. Only fill what you need for your forms.
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🪪 Identity Documents</div>
+                  <span class="badge badge-warning">Optional</span>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-studentId">Student ID</label>
+                    <div class="form-input-group">
+                      <input class="form-input" type="text" id="w-studentId" data-field="identity.studentId" placeholder="Student ID" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-aadhaar">Aadhaar Number</label>
+                    <div class="form-input-group">
+                      <input class="form-input masked" type="password" id="w-aadhaar" data-field="identity.aadhaar" placeholder="XXXX XXXX XXXX" />
+                      <button class="toggle-visibility" type="button" data-target="w-aadhaar" title="Toggle visibility">👁️</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="w-passport">Passport Number</label>
+                    <div class="form-input-group">
+                      <input class="form-input masked" type="password" id="w-passport" data-field="identity.passport" placeholder="Passport number" />
+                      <button class="toggle-visibility" type="button" data-target="w-passport" title="Toggle visibility">👁️</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="w-panNumber">PAN Number</label>
+                    <div class="form-input-group">
+                      <input class="form-input masked" type="password" id="w-panNumber" data-field="identity.panNumber" placeholder="ABCDE1234F" />
+                      <button class="toggle-visibility" type="button" data-target="w-panNumber" title="Toggle visibility">👁️</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Fields -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">✏️ Custom Fields</div>
+                </div>
+                <p style="font-size:0.85rem; color:var(--fp-text-secondary); margin-bottom:16px;">
+                  Add any other information you frequently enter into forms.
+                </p>
+                <div id="customFieldsList"></div>
+                <div class="custom-field-row">
+                  <div class="form-group">
+                    <label class="form-label" for="customFieldName">Field Name</label>
+                    <input class="form-input" type="text" id="customFieldName" placeholder="e.g., LinkedIn URL" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="customFieldValue">Value</label>
+                    <input class="form-input" type="text" id="customFieldValue" placeholder="Your answer" />
+                  </div>
+                  <button class="btn btn-secondary btn-sm" type="button" id="addCustomFieldBtn">+ Add</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Review -->
+            <div class="wizard-panel" data-step="review" style="display:none;">
+              <div id="reviewContent"></div>
+            </div>
+
+          </div>
+
+          <!-- Wizard Navigation -->
+          <div class="wizard-nav" id="wizardNav">
+            <button class="btn btn-ghost" id="wizardBackBtn" type="button">← Back</button>
+            <div class="btn-group">
+              <button class="btn btn-secondary" id="wizardSkipBtn" type="button">Skip</button>
+              <button class="btn btn-primary" id="wizardNextBtn" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ PROFILES ═══════════ -->
+      <section class="page-section" id="page-profiles">
+        <div class="page-header">
+          <h2>Profiles</h2>
+          <p>Manage multiple profiles for different use cases.</p>
+        </div>
+        <div id="profilesList" class="profile-list"></div>
+        <button class="btn btn-primary" id="createProfileBtn" type="button">+ Create New Profile</button>
+      </section>
+
+      <!-- ═══════════ EDIT PROFILE ═══════════ -->
+      <section class="page-section" id="page-edit-profile">
+        <div class="page-header">
+          <h2>Edit Profile</h2>
+          <p>Update your active profile information.</p>
+        </div>
+        <div id="editProfileContent"></div>
+      </section>
+
+      <!-- ═══════════ GENERAL SETTINGS ═══════════ -->
+      <section class="page-section" id="page-settings-general">
+        <div class="page-header">
+          <h2>General Settings</h2>
+          <p>Control how FormPilot behaves.</p>
+        </div>
+        <div class="card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Auto-detect forms</div>
+              <div class="settings-row-desc">Automatically detect Google Forms and Microsoft Forms when you visit them.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-autoDetect" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Auto-fill safe fields</div>
+              <div class="settings-row-desc">Automatically fill high-confidence fields without requiring a click.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-autoFill" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Confirmation level</div>
+              <div class="settings-row-desc">How cautious FormPilot should be before filling fields.</div>
+            </div>
+            <select class="form-select" id="setting-confirmationLevel" style="width:140px;">
+              <option value="strict">Strict</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="relaxed">Relaxed</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ AI SETTINGS ═══════════ -->
+      <section class="page-section" id="page-settings-ai">
+        <div class="page-header">
+          <h2>AI Settings</h2>
+          <p>Configure the AI provider for ambiguous question understanding.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤖 AI Provider</div>
+            <span class="badge badge-info">Optional</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--fp-text-secondary); margin-bottom:16px;">
+            FormPilot uses deterministic matching for most questions. An AI provider is only needed for genuinely ambiguous questions.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="setting-aiProvider">Provider</label>
+            <select class="form-select" id="setting-aiProvider">
+              <option value="none">None (deterministic only)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </div>
+          <div class="form-group" id="apiKeyGroup" style="display:none;">
+            <label class="form-label" for="setting-apiKey">API Key</label>
+            <div class="form-input-group">
+              <input class="form-input masked" type="password" id="setting-apiKey" placeholder="Enter your API key" />
+              <button class="toggle-visibility" type="button" data-target="setting-apiKey" title="Toggle visibility">👁️</button>
+            </div>
+          </div>
+          <div class="form-group" id="modelGroup" style="display:none;">
+            <label class="form-label" for="setting-model">Model</label>
+            <input class="form-input" type="text" id="setting-model" placeholder="e.g., gemini-2.0-flash or gpt-4o-mini" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Confidence Thresholds</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Auto-fill threshold: <span class="range-value" id="autoFillValue">95</span>%</label>
+            <input class="range-input" type="range" id="setting-confidenceAutoFill" min="50" max="100" value="95" />
+            <div style="font-size:0.75rem; color:var(--fp-text-tertiary); margin-top:4px;">Fields above this confidence are filled automatically.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Review threshold: <span class="range-value" id="reviewValue">80</span>%</label>
+            <input class="range-input" type="range" id="setting-confidenceReview" min="30" max="100" value="80" />
+            <div style="font-size:0.75rem; color:var(--fp-text-tertiary); margin-top:4px;">Fields between review and auto-fill are filled but flagged for review.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ PRIVACY SETTINGS ═══════════ -->
+      <section class="page-section" id="page-settings-privacy">
+        <div class="page-header">
+          <h2>Privacy Settings</h2>
+          <p>Your data, your control.</p>
+        </div>
+        <div class="card">
+          <div class="sensitive-note">
+            <span class="sensitive-note-icon">🛡️</span>
+            <div>
+              <strong>Your profile is stored locally on your device.</strong><br/>
+              FormPilot only uses the information necessary to fill the current form. Your data is never automatically submitted.
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Local-only storage</div>
+              <div class="settings-row-desc">Keep all data on your device. Never sync to the cloud.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-localOnly" checked disabled />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Save form history</div>
+              <div class="settings-row-desc">Record which forms were filled (no sensitive answers stored).</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-saveHistory" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Ask before saving new info</div>
+              <div class="settings-row-desc">When you enter new information, ask before adding it to your profile.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-askBeforeSave" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Require review before filling</div>
+              <div class="settings-row-desc">Always show a review panel before filling uncertain fields.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-requireReview" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Sensitive field protection</div>
+              <div class="settings-row-desc">Mask identity documents and sensitive fields in the UI.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-sensitiveProtection" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ APPEARANCE SETTINGS ═══════════ -->
+      <section class="page-section" id="page-settings-appearance">
+        <div class="page-header">
+          <h2>Appearance</h2>
+          <p>Customize how FormPilot looks.</p>
+        </div>
+        <div class="card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Theme</div>
+              <div class="settings-row-desc">Choose your preferred color scheme.</div>
+            </div>
+            <select class="form-select" id="setting-theme" style="width:140px;">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ HISTORY ═══════════ -->
+      <section class="page-section" id="page-history">
+        <div class="page-header">
+          <h2>Form History</h2>
+          <p>Recent forms filled by FormPilot.</p>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyEmpty" class="empty-state" style="display:none;">
+          <div class="empty-state-icon">📋</div>
+          <h4>No history yet</h4>
+          <p>Forms you fill with FormPilot will appear here.</p>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-danger btn-sm" id="clearHistoryBtn" type="button">🗑️ Clear History</button>
+        </div>
+      </section>
+
+      <!-- ═══════════ DATA MANAGEMENT ═══════════ -->
+      <section class="page-section" id="page-data-management">
+        <div class="page-header">
+          <h2>Data Management</h2>
+          <p>Export, import, or delete your data.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📤 Export</div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--fp-text-secondary); margin-bottom:16px;">
+            Download your profile as a JSON file. You can import it later or on another device.
+          </p>
+          <button class="btn btn-secondary" id="exportProfileBtn" type="button">📤 Export Active Profile</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📥 Import</div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--fp-text-secondary); margin-bottom:16px;">
+            Import a previously exported profile.
+          </p>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          <button class="btn btn-secondary" id="importProfileBtn" type="button">📥 Import Profile</button>
+        </div>
+
+        <div class="card" style="border-color: rgba(239,68,68,0.2);">
+          <div class="card-header">
+            <div class="card-title" style="color:var(--fp-error);">⚠️ Danger Zone</div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--fp-text-secondary); margin-bottom:16px;">
+            This action cannot be undone. All profiles, settings, and history will be permanently deleted.
+          </p>
+          <button class="btn btn-danger" id="deleteAllDataBtn" type="button">🗑️ Delete All Data</button>
+        </div>
+      </section>
+
+      <!-- ═══════════ ABOUT ═══════════ -->
+      <section class="page-section" id="page-about">
+        <div class="page-header">
+          <h2>About FormPilot AI</h2>
+        </div>
+        <div class="card">
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:3rem; margin-bottom:12px;">✨</div>
+            <h3 style="font-size:1.3rem; margin-bottom:4px;">FormPilot AI</h3>
+            <p style="color:var(--fp-text-tertiary); font-size:0.85rem;">Version 1.0.0</p>
+            <p style="color:var(--fp-text-secondary); font-size:0.88rem; margin-top:16px; max-width:400px; margin-left:auto; margin-right:auto;">
+              AI-powered form filling for Google Forms and Microsoft Forms.
+              Enter your information once, fill forms forever.
+            </p>
+            <div class="section-divider"></div>
+            <p style="font-size:0.8rem; color:var(--fp-text-tertiary);">
+              Your data stays on your device. Always. 🔒
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modal Container -->
+  <div id="modalContainer"></div>
+
+  <!-- Scripts -->
+  <script src="../profiles/profile-schema.js"></script>
+  <script src="../storage/profile-store.js"></script>
+  <script src="../storage/history-store.js"></script>
+  <script src="../storage/settings-store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

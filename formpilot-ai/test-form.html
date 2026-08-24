@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FormPilot AI — Test Form</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f9;
+      color: #1f1f1f;
+      padding: 40px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .question-card {
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .question-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    input[type="text"] {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #c4c7c5;
+      padding: 8px 0;
+      outline: none;
+      font-size: 14px;
+      transition: border-bottom-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-bottom: 2px solid #0b57d0;
+    }
+    .radio-option, .checkbox-option {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .radio-circle, .checkbox-square {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #757575;
+      border-radius: 50%;
+      margin-right: 12px;
+      display: inline-block;
+      box-sizing: border-box;
+    }
+    .checkbox-square {
+      border-radius: 2px;
+    }
+    .radio-circle.checked {
+      border-color: #0b57d0;
+      background: radial-gradient(circle, #0b57d0 40%, transparent 50%);
+    }
+    .checkbox-square.checked {
+      border-color: #0b57d0;
+      background-color: #0b57d0;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    button {
+      padding: 10px 20px;
+      border-radius: 4px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #0b57d0;
+      color: white;
+    }
+    .btn-secondary {
+      background: #e1e3e1;
+      color: #1f1f1f;
+    }
+    #consoleLog {
+      background: #1e1e1e;
+      color: #00ff00;
+      font-family: monospace;
+      padding: 16px;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+  </style>
+
+  <!-- Load FormPilot scripts -->
+  <script src="ai/matcher.js"></script>
+  <script src="ai/confidence.js"></script>
+  <script src="ai/providers.js"></script>
+  <script src="ai/agent.js"></script>
+  <script src="content/form-detector.js"></script>
+  <script src="content/field-analyzer.js"></script>
+  <script src="content/question-mapper.js"></script>
+  <script src="content/field-filler.js"></script>
+</head>
+<body>
+
+  <h1>FormPilot AI Test Suite</h1>
+  <p>This page simulates the DOM structure of a Google Form to verify form filling works correctly.</p>
+
+  <div class="controls">
+    <button class="btn-primary" id="btnAnalyze">Analyze Form</button>
+    <button class="btn-primary" id="btnFill">Fill Form</button>
+    <button class="btn-secondary" id="btnClear">Clear Form</button>
+  </div>
+
+  <form id="testForm" onsubmit="return false;">
+    <!-- Text Input (Short Answer) -->
+    <div role="listitem" class="question-card">
+      <div role="heading" aria-level="3" class="question-title">Full Name *</div>
+      <input class="whsOnd zHQkBf" aria-label="Full Name" autocomplete="off" />
+    </div>
+
+    <!-- Email Input (Short Answer) -->
+    <div role="listitem" class="question-card">
+      <div role="heading" aria-level="3" class="question-title">Email Address *</div>
+      <input class="whsOnd zHQkBf" aria-label="Email Address" autocomplete="off" />
+    </div>
+
+    <!-- Phone Input (Short Answer) -->
+    <div role="listitem" class="question-card">
+      <div role="heading" aria-level="3" class="question-title">Phone Number</div>
+      <input class="whsOnd zHQkBf" aria-label="Phone Number" autocomplete="off" />
+    </div>
+
+    <!-- Radios (Multiple Choice) -->
+    <div role="listitem" class="question-card">
+      <div role="heading" aria-level="3" class="question-title">Gender</div>
+      <div role="radiogroup">
+        <div class="radio-option" role="radio" aria-label="Male" aria-checked="false">
+          <div class="radio-circle"></div>
+          <span>Male</span>
+        </div>
+        <div class="radio-option" role="radio" aria-label="Female" aria-checked="false">
+          <div class="radio-circle"></div>
+          <span>Female</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkboxes (Multiple Choice) -->
+    <div role="listitem" class="question-card">
+      <div role="heading" aria-level="3" class="question-title">Hobbies</div>
+      <div role="group">
+        <div class="checkbox-option" role="checkbox" aria-label="Coding" aria-checked="false">
+          <div class="checkbox-square"></div>
+          <span>Coding</span>
+        </div>
+        <div class="checkbox-option" role="checkbox" aria-label="Reading" aria-checked="false">
+          <div class="checkbox-square"></div>
+          <span>Reading</span>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <h3>Debug Console</h3>
+  <div id="consoleLog"></div>
+
+  <script>
+    // Console log utility
+    const consoleDiv = document.getElementById('consoleLog');
+    function log(msg) {
+      consoleDiv.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+      consoleDiv.scrollTop = consoleDiv.scrollHeight;
+    }
+
+    // Mock Chrome runtime for settings and providers checks
+    window.chrome = {
+      runtime: {
+        sendMessage: function(msg, callback) {
+          log('Mock chrome.runtime.sendMessage: ' + JSON.stringify(msg));
+          if (msg.action === 'getSettings') {
+            return Promise.resolve({
+              success: true,
+              settings: {
+                ai: { confidenceAutoFill: 95, confidenceReview: 80 }
+              }
+            });
+          }
+          return Promise.resolve({ success: false });
+        }
+      }
+    };
+
+    // Override FormPilotFormDetector to return 'google' for testing
+    FormPilotFormDetector.detect = () => 'google';
+
+    // Mock Profile Data
+    const mockProfileData = {
+      personal: {
+        fullName: 'Jane Doe',
+        gender: 'Female'
+      },
+      contact: {
+        email: 'jane.doe@example.com',
+        phone: '+91 99999 88888'
+      },
+      custom: {}
+    };
+
+    // Add interactivity to mock radio/checkbox elements
+    document.querySelectorAll('[role="radio"]').forEach(el => {
+      el.addEventListener('click', () => {
+        const group = el.closest('[role="radiogroup"]');
+        group.querySelectorAll('[role="radio"]').forEach(r => {
+          r.setAttribute('aria-checked', 'false');
+          r.querySelector('.radio-circle').classList.remove('checked');
+        });
+        el.setAttribute('aria-checked', 'true');
+        el.querySelector('.radio-circle').classList.add('checked');
+        log(`Radio selected: ${el.getAttribute('aria-label')}`);
+      });
+    });
+
+    document.querySelectorAll('[role="checkbox"]').forEach(el => {
+      el.addEventListener('click', () => {
+        const isChecked = el.getAttribute('aria-checked') === 'true';
+        el.setAttribute('aria-checked', !isChecked ? 'true' : 'false');
+        el.querySelector('.checkbox-square').classList.toggle('checked');
+        log(`Checkbox toggled: ${el.getAttribute('aria-label')} to ${!isChecked}`);
+      });
+    });
+
+    let activeMatches = null;
+
+    // Button event listeners
+    document.getElementById('btnAnalyze').addEventListener('click', async () => {
+      log('Running FormPilotAgent.analyze...');
+      try {
+        const result = await FormPilotAgent.analyze('google', mockProfileData, {
+          ai: { confidenceAutoFill: 95, confidenceReview: 80 }
+        });
+        log(`Analysis completed: ${result.totalFields} questions detected, ${result.autoFillable} auto-fillable, ${result.needsReview} review fields.`);
+        activeMatches = result.matches;
+        result.matches.forEach(m => {
+          log(`  Question: "${m.questionText}" -> Action: ${m.action}, FieldPath: ${m.fieldPath}, Value: "${m.suggestedValue}"`);
+        });
+      } catch (e) {
+        log('Error in analysis: ' + e.message);
+      }
+    });
+
+    document.getElementById('btnFill').addEventListener('click', async () => {
+      if (!activeMatches) {
+        log('Please run Analysis first!');
+        return;
+      }
+      log('Running FormPilotAgent.fill...');
+      try {
+        const fillResult = await FormPilotAgent.fill('google', mockProfileData, activeMatches, {
+          ai: { confidenceAutoFill: 95, confidenceReview: 80 }
+        });
+        log(`Fill completed: ${fillResult.filledCount} filled, ${fillResult.reviewCount} needs review, ${fillResult.missingCount} missing.`);
+      } catch (e) {
+        log('Error in fill: ' + e.message);
+      }
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      document.querySelectorAll('input').forEach(i => i.value = '');
+      document.querySelectorAll('[role="radio"], [role="checkbox"]').forEach(el => {
+        el.setAttribute('aria-checked', 'false');
+        const c = el.querySelector('.radio-circle, .checkbox-square');
+        if (c) c.classList.remove('checked');
+      });
+      FormPilotFieldFiller.clearAllIndicators();
+      log('Form and indicators cleared.');
+    });
+  </script>
+</body>
+</html>
