@@ -58,9 +58,9 @@ const FormPilotQuestionMapper = {
         adjustedConfidence = 0; // Can't fill if we don't have the data
       }
 
-      // For choice/radio/checkbox fields, try to match options
-      if (field.fieldType === 'multiple_choice' || field.fieldType === 'choice') {
-        return this._handleChoiceField(field, profileData, match, adjustedConfidence);
+      // For choice/radio/checkbox/dropdown fields, try to match options
+      if (field.fieldType === 'multiple_choice' || field.fieldType === 'choice' || field.fieldType === 'dropdown') {
+        return this._handleChoiceField(field, profileData, match, adjustedConfidence, settings);
       }
 
       const thresholds = {
@@ -99,15 +99,33 @@ const FormPilotQuestionMapper = {
    * Handle multiple-choice / radio button fields.
    * @private
    */
-  _handleChoiceField(field, profileData, match, baseConfidence) {
+  _handleChoiceField(field, profileData, match, baseConfidence, settings) {
     const value = this._getValueByPath(profileData, match.field);
-    if (!value || !field.options || field.options.length === 0) {
+    if (!value) {
       return {
         field: field,
         profilePath: match.field,
         confidence: 0,
         action: 'skip',
         value: null,
+        matchType: match.matchType
+      };
+    }
+
+    // If options is empty (like dynamic dropdowns in Microsoft Forms), we can't match options in advance.
+    // However, we still want to map it so it can be filled dynamically at fill-time.
+    if (!field.options || field.options.length === 0) {
+      const thresholds = {
+        AUTO_FILL: settings?.ai?.confidenceAutoFill || 95,
+        REVIEW: settings?.ai?.confidenceReview || 80,
+      };
+      const action = FormPilotConfidence.classify(baseConfidence, thresholds);
+      return {
+        field: field,
+        profilePath: match.field,
+        confidence: baseConfidence,
+        action: action,
+        value: value,
         matchType: match.matchType
       };
     }

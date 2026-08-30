@@ -76,7 +76,7 @@
         setPageInfo('google', 'Google Form');
         setStatus('detected', 'Google Form detected');
         enableFormActions();
-      } else if (url.includes('forms.office.com') || url.includes('forms.microsoft.com')) {
+      } else if (url.includes('forms.office.com') || url.includes('forms.microsoft.com') || url.includes('forms.cloud.microsoft')) {
         currentFormType = 'microsoft';
         setPageInfo('microsoft', 'Microsoft Form');
         setStatus('detected', 'Microsoft Form detected');

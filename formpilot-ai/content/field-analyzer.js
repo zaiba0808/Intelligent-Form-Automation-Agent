@@ -252,19 +252,31 @@ const FormPilotFieldAnalyzer = {
   _extractMicrosoftFormFields() {
     const fields = [];
 
-    // Strategy 1: Use data-automation-id attributes (most stable)
-    const questionTitles = document.querySelectorAll('[data-automation-id="questionTitle"]');
+    // Strategy 1: Use data-automation-id="questionItem" — the primary wrapper for each question
+    // This is the most stable selector across all Microsoft Forms question types.
+    const questionItems = document.querySelectorAll('[data-automation-id="questionItem"]');
 
-    if (questionTitles.length > 0) {
+    if (questionItems.length > 0) {
+      questionItems.forEach((item, index) => {
+        const field = this._parseMicrosoftQuestionItem(item, index);
+        if (field) fields.push(field);
+      });
+    }
+
+    // Strategy 2: Fallback — use data-automation-id="questionTitle" (older MS Forms versions)
+    if (fields.length === 0) {
+      const questionTitles = document.querySelectorAll('[data-automation-id="questionTitle"]');
       questionTitles.forEach((titleEl, index) => {
         const field = this._parseMicrosoftQuestion(titleEl, index);
         if (field) fields.push(field);
       });
     }
 
-    // Strategy 2: Fallback — look for question containers
+    // Strategy 3: Fallback — look for question containers by class name patterns
     if (fields.length === 0) {
-      const questionContainers = document.querySelectorAll('[class*="QuestionCard"], [class*="question-content"]');
+      const questionContainers = document.querySelectorAll(
+        '[class*="QuestionCard"], [class*="question-content"], [class*="question-container"]'
+      );
       questionContainers.forEach((container, index) => {
         const titleEl = container.querySelector('span, label, [class*="title"]');
         if (titleEl) {
@@ -274,9 +286,11 @@ const FormPilotFieldAnalyzer = {
       });
     }
 
-    // Strategy 3: Deep fallback — find all visible inputs
+    // Strategy 4: Deep fallback — find all visible inputs
     if (fields.length === 0) {
-      const inputs = document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea');
+      const inputs = document.querySelectorAll(
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea'
+      );
       inputs.forEach((input, index) => {
         if (input.offsetParent === null) return;
         const questionText = this._findMicrosoftQuestionText(input);
@@ -299,14 +313,93 @@ const FormPilotFieldAnalyzer = {
     return fields;
   },
 
+  /**
+   * Parse a Microsoft Forms question from a [data-automation-id="questionItem"] element.
+   * This is the primary strategy for current Microsoft Forms.
+   * @private
+   */
+  _parseMicrosoftQuestionItem(item, index) {
+    // Extract question text — MS Forms nests text in a span inside the title region.
+    // Try multiple selectors in order of specificity.
+    const questionText = this._extractMicrosoftQuestionTitle(item);
+    if (!questionText) return null;
+
+    const fieldInfo = this._identifyMicrosoftFieldType(item);
+    if (!fieldInfo) return null;
+
+    // Get description / subtitle
+    const descEl = item.querySelector(
+      '[data-automation-id="questionSubTitle"], [class*="subtitle"], [class*="description"]'
+    );
+    const description = descEl ? descEl.textContent.trim() : '';
+
+    return {
+      id: `ms_field_${index}`,
+      questionText,
+      fieldType: fieldInfo.type,
+      inputType: fieldInfo.inputType || 'text',
+      element: fieldInfo.element,
+      container: item,
+      options: fieldInfo.options || [],
+      required: this._isMicrosoftRequired(item),
+      description
+    };
+  },
+
+  /**
+   * Extract the question title text from a MS Forms question container.
+   * Tries multiple selectors to handle DOM variations across form types.
+   * @private
+   */
+  _extractMicrosoftQuestionTitle(container) {
+    // Most common: data-automation-id="questionTitle"
+    const titleEl = container.querySelector('[data-automation-id="questionTitle"]');
+    if (titleEl) {
+      return titleEl.textContent
+        .replace(/\s*\*\s*$/, '') // remove required asterisk
+        .trim();
+    }
+
+    // Fluent UI label pattern: first visible text in a span with class containing 'title'
+    const titleSpan = container.querySelector(
+      'span[class*="title"], span[class*="Title"], div[class*="title"], div[class*="Title"]'
+    );
+    if (titleSpan && titleSpan.textContent.trim()) {
+      return titleSpan.textContent.replace(/\s*\*\s*$/, '').trim();
+    }
+
+    // Role="heading" fallback
+    const heading = container.querySelector('[role="heading"]');
+    if (heading && heading.textContent.trim()) {
+      return heading.textContent.replace(/\s*\*\s*$/, '').trim();
+    }
+
+    // aria-label on the container itself
+    const ariaLabel = container.getAttribute('aria-label');
+    if (ariaLabel) return ariaLabel.trim();
+
+    // First visible span with substantial text
+    const spans = container.querySelectorAll('span');
+    for (const span of spans) {
+      const text = span.textContent.trim();
+      if (text.length > 3 && span.offsetParent !== null) {
+        return text.replace(/\s*\*\s*$/, '').trim();
+      }
+    }
+
+    return null;
+  },
+
   _parseMicrosoftQuestion(titleEl, index) {
-    const questionText = titleEl.textContent.trim();
+    const questionText = this._extractMicrosoftQuestionTitle(titleEl);
     if (!questionText) return null;
 
     // Find the question container (parent that holds both title and input)
-    const container = titleEl.closest('[class*="question"]') ||
-                     titleEl.closest('[data-automation-id]')?.parentElement?.parentElement ||
-                     titleEl.parentElement?.parentElement;
+    const container =
+      titleEl.closest('[data-automation-id="questionItem"]') ||
+      titleEl.closest('[class*="question"]') ||
+      titleEl.closest('[data-automation-id]')?.parentElement?.parentElement ||
+      titleEl.parentElement?.parentElement;
 
     if (!container) return null;
 
@@ -319,14 +412,14 @@ const FormPilotFieldAnalyzer = {
 
     return {
       id: `ms_field_${index}`,
-      questionText: questionText,
+      questionText,
       fieldType: fieldInfo.type,
       inputType: fieldInfo.inputType || 'text',
       element: fieldInfo.element,
-      container: container,
+      container,
       options: fieldInfo.options || [],
       required: this._isMicrosoftRequired(container),
-      description: description
+      description
     };
   },
 
@@ -351,38 +444,79 @@ const FormPilotFieldAnalyzer = {
   },
 
   _identifyMicrosoftFieldType(container) {
-    // Text input
-    const textInput = container.querySelector('[data-automation-id="textInput"]') ||
-                     container.querySelector('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"])');
-    if (textInput) {
-      return { type: 'text', element: textInput, inputType: textInput.type || 'text' };
+    // 1. Choice (radio/checkbox) — check BEFORE text inputs to avoid grabbing hidden radio inputs
+    const choiceContainer =
+      container.querySelector('[data-automation-id="choiceGroup"]') ||
+      container.querySelector('[role="radiogroup"]') ||
+      container.querySelector('[role="group"]');
+    if (choiceContainer) {
+      const options = [];
+      // choiceItem wraps each choice; the input inside is the radio/checkbox
+      const choiceItems = choiceContainer.querySelectorAll('[data-automation-id="choiceItem"]');
+      if (choiceItems.length > 0) {
+        choiceItems.forEach(item => {
+          // The visible label text is in a span/div sibling to the input
+          const labelEl = item.querySelector('span, div:not([class*="hidden"])') ||
+                         item.querySelector('label');
+          const inputEl = item.querySelector('input[type="radio"], input[type="checkbox"]');
+          const labelText = labelEl
+            ? labelEl.textContent.trim()
+            : (inputEl?.getAttribute('aria-label') || inputEl?.value || '');
+          if (labelText) {
+            options.push({ label: labelText, element: item, inputElement: inputEl });
+          }
+        });
+        // Determine if radio or checkbox based on input type
+        const firstInput = choiceContainer.querySelector('input');
+        const isCheckbox = firstInput && firstInput.type === 'checkbox';
+        return { type: isCheckbox ? 'checkbox' : 'choice', element: choiceContainer, options };
+      }
+
+      // Fallback: role="radio" or direct radio inputs
+      const radioItems = choiceContainer.querySelectorAll('[role="radio"], input[type="radio"]');
+      if (radioItems.length > 0) {
+        const options = [];
+        radioItems.forEach(item => {
+          const label = item.getAttribute('aria-label') || item.textContent.trim() ||
+                       item.closest('label')?.textContent.trim();
+          if (label) options.push({ label, element: item });
+        });
+        return { type: 'choice', element: choiceContainer, options };
+      }
     }
 
-    // Long answer — textarea
-    const textarea = container.querySelector('textarea') ||
-                    container.querySelector('[data-automation-id="textAreaInput"]');
+    // 2. Long answer — textarea (before text input to avoid fallthrough)
+    const textarea =
+      container.querySelector('[data-automation-id="textAreaInput"]') ||
+      container.querySelector('textarea');
     if (textarea) {
       return { type: 'long_answer', element: textarea, inputType: 'text' };
     }
 
-    // Choice (radio buttons)
-    const choiceContainer = container.querySelector('[data-automation-id="choiceGroup"]') ||
-                           container.querySelector('[role="radiogroup"]');
-    if (choiceContainer) {
-      const options = [];
-      const choiceItems = choiceContainer.querySelectorAll('[data-automation-id="choiceItem"], [role="radio"], input[type="radio"]');
-      choiceItems.forEach(item => {
-        const label = item.getAttribute('aria-label') || item.textContent.trim() ||
-                     item.closest('label')?.textContent.trim();
-        if (label) options.push({ label, element: item });
-      });
-      return { type: 'choice', element: choiceContainer, options };
+    // 3. Text input (short answer)
+    const textInput =
+      container.querySelector('[data-automation-id="textInput"]') ||
+      container.querySelector(
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"])'
+      );
+    if (textInput) {
+      return { type: 'text', element: textInput, inputType: textInput.type || 'text' };
     }
 
-    // Dropdown
-    const dropdown = container.querySelector('[data-automation-id="dropdownSelect"]') ||
-                    container.querySelector('select') ||
-                    container.querySelector('[role="listbox"]');
+    // 4. Date picker
+    const dateInput =
+      container.querySelector('[data-automation-id="datePicker"]') ||
+      container.querySelector('input[type="date"]');
+    if (dateInput) {
+      return { type: 'date', element: dateInput, inputType: 'date' };
+    }
+
+    // 5. Dropdown (Fluent UI combobox or native select)
+    const dropdown =
+      container.querySelector('[data-automation-id="dropdownSelect"]') ||
+      container.querySelector('[role="combobox"]') ||
+      container.querySelector('select') ||
+      container.querySelector('[role="listbox"]');
     if (dropdown) {
       const options = [];
       const optionItems = dropdown.querySelectorAll('option, [role="option"]');
@@ -393,21 +527,15 @@ const FormPilotFieldAnalyzer = {
       return { type: 'dropdown', element: dropdown, options };
     }
 
-    // Date
-    const dateInput = container.querySelector('input[type="date"]') ||
-                     container.querySelector('[data-automation-id="datePicker"]');
-    if (dateInput) {
-      return { type: 'date', element: dateInput, inputType: 'date' };
-    }
-
-    // Rating
-    const rating = container.querySelector('[data-automation-id="ratingGroup"]') ||
-                  container.querySelector('[role="slider"]');
+    // 6. Rating
+    const rating =
+      container.querySelector('[data-automation-id="ratingGroup"]') ||
+      container.querySelector('[role="slider"]');
     if (rating) {
       return { type: 'rating', element: rating, inputType: 'number' };
     }
 
-    // Fallback
+    // 7. Fallback — any visible input
     const anyInput = container.querySelector('input:not([type="hidden"]):not([type="submit"])');
     if (anyInput && anyInput.offsetParent !== null) {
       return { type: 'text', element: anyInput, inputType: anyInput.type || 'text' };

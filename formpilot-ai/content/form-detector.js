@@ -45,13 +45,15 @@ const FormPilotFormDetector = {
     // URL-based detection
     if (url.includes('forms.office.com')) return true;
     if (url.includes('forms.microsoft.com')) return true;
+    if (url.includes('forms.cloud.microsoft')) return true;
 
     // DOM-based detection (backup)
+    const hasQuestionItem = document.querySelector('[data-automation-id="questionItem"]');
     const hasDataAutomation = document.querySelector('[data-automation-id="questionTitle"]');
     const hasFormContainer = document.querySelector('.office-form-question-content') ||
                              document.querySelector('[class*="FormQuestion"]');
 
-    return !!hasDataAutomation || !!hasFormContainer;
+    return !!(hasQuestionItem || hasDataAutomation || hasFormContainer);
   },
 
   /**

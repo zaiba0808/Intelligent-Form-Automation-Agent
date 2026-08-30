@@ -44,6 +44,8 @@
       // Wait for the form to fully render (SPA pages)
       await waitForFormReady();
       injectFAB();
+      // Watch for SPA page transitions in Microsoft Forms
+      watchMicrosoftFormsNavigation();
     }
 
     // Update badge
@@ -93,7 +95,8 @@
              document.querySelectorAll('input, textarea').length > 2;
     }
     if (currentFormType === 'microsoft') {
-      return document.querySelectorAll('[data-automation-id="questionTitle"]').length > 0 ||
+      return document.querySelectorAll('[data-automation-id="questionItem"]').length > 0 ||
+             document.querySelectorAll('[data-automation-id="questionTitle"]').length > 0 ||
              document.querySelectorAll('input, textarea').length > 1;
     }
     return false;
@@ -110,6 +113,52 @@
     fab.innerHTML = '<span class="formpilot-fab-icon">✨</span> FormPilot';
     fab.addEventListener('click', togglePanel);
     document.body.appendChild(fab);
+  }
+
+  /**
+   * Watch for Microsoft Forms SPA page transitions.
+   * MS Forms is a multi-page form that re-renders questions without a URL change.
+   * We detect this by watching for new questionItem elements appearing in the DOM.
+   */
+  function watchMicrosoftFormsNavigation() {
+    if (currentFormType !== 'microsoft') return;
+
+    let lastQuestionCount = document.querySelectorAll(
+      '[data-automation-id="questionItem"]'
+    ).length;
+
+    const navObserver = new MutationObserver(() => {
+      const newCount = document.querySelectorAll(
+        '[data-automation-id="questionItem"]'
+      ).length;
+
+      if (newCount !== lastQuestionCount && newCount > 0) {
+        lastQuestionCount = newCount;
+
+        // Reset analysis result since we're on a new set of questions
+        analysisResult = null;
+
+        // Re-inject the FAB (it may have been removed by React re-renders)
+        setTimeout(() => {
+          injectFAB();
+          // If panel is open, re-analyze the new page
+          if (panelOpen) {
+            const body = document.getElementById('formpilotBody');
+            if (body) {
+              body.innerHTML = `
+                <div style="text-align:center; padding:20px 0;">
+                  <div class="formpilot-spinner"></div>
+                  <p style="margin-top:12px; font-size:13px; color:#94a3b8;">Analyzing new page...</p>
+                </div>
+              `;
+            }
+            runAnalysis();
+          }
+        }, 500); // small delay to let React finish rendering
+      }
+    });
+
+    navObserver.observe(document.body, { childList: true, subtree: true });
   }
 
   // ── Panel Management ──

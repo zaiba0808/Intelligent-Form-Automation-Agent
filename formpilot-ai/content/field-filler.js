@@ -51,6 +51,10 @@ const FormPilotFieldFiller = {
           success = this._fillDateParts(field, value);
           break;
 
+        case 'rating':
+          success = this._fillRating(field, value);
+          break;
+
         default:
           success = this._fillTextInput(field.element, value);
       }
@@ -87,7 +91,11 @@ const FormPilotFieldFiller = {
     element.focus();
     element.dispatchEvent(new Event('focus', { bubbles: true }));
 
-    // Use native prototype setter to bypass React
+    // Get the previous value (needed for React tracker reset)
+    const oldValue = element.value;
+
+    // Use native prototype setter to bypass React's controlled component wrapper.
+    // This works for both React 16 and 17+.
     const isTextarea = element.tagName === 'TEXTAREA';
     const prototype = isTextarea ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
 
@@ -98,11 +106,22 @@ const FormPilotFieldFiller = {
       element.value = cleanValue;
     }
 
-    // Dispatch events in the order React expects
-    element.dispatchEvent(new Event('input', { bubbles: true }));
+    // React 16+ value tracking bypass: reset the tracker so React detects a "change"
+    const tracker = element._valueTracker;
+    if (tracker) {
+      tracker.setValue(oldValue);
+    }
+
+    // Dispatch InputEvent (React 17+ requires this for synthetic event handling)
+    // Fall back to plain Event if InputEvent is not available
+    try {
+      element.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true, inputType: 'insertText', data: cleanValue }));
+    } catch (_) {
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     element.dispatchEvent(new Event('change', { bubbles: true }));
 
-    // Also dispatch keyboard events for extra compatibility
+    // Keyboard events for extra compatibility (some forms listen for keydown)
     element.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'a' }));
     element.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'a' }));
 
@@ -135,7 +154,8 @@ const FormPilotFieldFiller = {
     const optionToSelect = field.selectedOption || matchingOption;
 
     if (optionToSelect && optionToSelect.element) {
-      const el = optionToSelect.element;
+      const el = optionToSelect.element; // the choiceItem wrapper div or radio element
+      const inputEl = optionToSelect.inputElement; // the actual input[type="radio"] if available
 
       if (formType === 'google') {
         // Google Forms uses div[role="radio"] — click to select
@@ -145,11 +165,27 @@ const FormPilotFieldFiller = {
         const label = el.closest('label') || el.closest('[data-value]');
         if (label && label !== el) label.click();
       } else {
-        // Microsoft Forms
+        // Microsoft Forms: click the wrapper div, then also click/check the input inside
         el.click();
-        if (el.tagName === 'INPUT' && el.type === 'radio') {
-          el.checked = true;
-          el.dispatchEvent(new Event('change', { bubbles: true }));
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+        // If we have a direct reference to the input element, use it
+        const radioInput = inputEl || el.querySelector('input[type="radio"], input[type="checkbox"]');
+        if (radioInput) {
+          radioInput.focus();
+          radioInput.click();
+          radioInput.checked = true;
+          radioInput.dispatchEvent(new Event('change', { bubbles: true }));
+          radioInput.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+
+        // Also try the label wrapper
+        const wrapper =
+          el.closest('[data-automation-id="choiceItem"]') ||
+          el.closest('label');
+        if (wrapper && wrapper !== el) {
+          wrapper.click();
+          wrapper.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         }
       }
       return true;
@@ -177,14 +213,32 @@ const FormPilotFieldFiller = {
 
       if (shouldCheck && option.element) {
         const el = option.element;
-        const isChecked = el.getAttribute('aria-checked') === 'true' ||
-                         (el.tagName === 'INPUT' && el.checked);
+        const inputEl = option.inputElement; // direct reference to input[type="checkbox"] if available
+
+        // Check the actual input
+        const checkboxInput = inputEl || el.querySelector('input[type="checkbox"]');
+        const isChecked =
+          (checkboxInput && checkboxInput.checked) ||
+          el.getAttribute('aria-checked') === 'true';
 
         if (!isChecked) {
+          // Click the wrapper first
           el.click();
-          if (el.tagName === 'INPUT') {
-            el.checked = true;
-            el.dispatchEvent(new Event('change', { bubbles: true }));
+          el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+          const wrapper =
+            el.closest('[data-automation-id="choiceItem"]') || el.closest('label');
+          if (wrapper && wrapper !== el) {
+            wrapper.click();
+            wrapper.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+
+          // Directly set the input if available
+          if (checkboxInput) {
+            checkboxInput.focus();
+            checkboxInput.click();
+            checkboxInput.checked = true;
+            checkboxInput.dispatchEvent(new Event('change', { bubbles: true }));
           }
         }
         anyChecked = true;
@@ -216,7 +270,50 @@ const FormPilotFieldFiller = {
         element.dispatchEvent(new Event('change', { bubbles: true }));
         return true;
       }
-    } else if (element.getAttribute('role') === 'listbox') {
+      return false;
+    }
+
+    if (formType === 'microsoft') {
+      const normalizedValue = value.toLowerCase().trim();
+
+      // Fluent UI combobox: the element might be a div[role="combobox"] or a button
+      // Click to open the dropdown panel
+      element.click();
+      element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+      // If there's an inner button or trigger, click that too
+      const trigger = element.querySelector('button, [role="combobox"], [aria-haspopup]');
+      if (trigger) {
+        trigger.click();
+        trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }
+
+      setTimeout(() => {
+        // Fluent UI renders dropdown options in a portal appended to document.body
+        // Try all common option selectors
+        const optionSelectors = [
+          '[data-automation-id="dropdownOption"]',
+          '[role="option"]',
+          '.ms-Dropdown-item',
+          '.ms-Dropdown-option',
+          '.ms-ComboBox-option',
+          '[class*="dropdownOption"]',
+          '[class*="listOption"]',
+        ];
+        const allOptions = document.querySelectorAll(optionSelectors.join(', '));
+        for (const option of allOptions) {
+          const optionText = option.textContent.toLowerCase().trim();
+          if (optionText === normalizedValue || optionText.includes(normalizedValue)) {
+            option.click();
+            option.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            break;
+          }
+        }
+      }, 300); // slightly longer delay for portal to render
+      return true;
+    }
+
+    if (element.getAttribute('role') === 'listbox') {
       // Custom dropdown (Google Forms style)
       // Open the dropdown first
       element.click();
@@ -228,23 +325,6 @@ const FormPilotFieldFiller = {
         for (const option of options) {
           if (option.textContent.toLowerCase().trim().includes(normalizedValue)) {
             option.click();
-            break;
-          }
-        }
-      }, 100);
-      return true;
-    }
-
-    // Microsoft Forms dropdown
-    if (field.options && field.options.length > 0) {
-      // Click to open dropdown
-      element.click();
-
-      setTimeout(() => {
-        const normalizedValue = value.toLowerCase().trim();
-        for (const option of field.options) {
-          if (option.label.toLowerCase().trim().includes(normalizedValue) && option.element) {
-            option.element.click();
             break;
           }
         }
@@ -304,6 +384,36 @@ const FormPilotFieldFiller = {
     if (field.parts.year) success = this._fillTextInput(field.parts.year, year) && success;
 
     return success;
+  },
+
+  /**
+   * Fill a rating field (star buttons) for Microsoft Forms.
+   * @private
+   */
+  _fillRating(field, value) {
+    const container = field.element;
+    if (!container) return false;
+
+    // Parse the value as a number
+    let num = parseInt(value, 10);
+    if (isNaN(num)) {
+      // Try mapping written numbers
+      const words = { 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10 };
+      num = words[value.toLowerCase().trim()] || 0;
+    }
+
+    if (num <= 0) return false;
+
+    // Find rating items (buttons, stars)
+    const items = container.querySelectorAll('button, [role="radio"], [role="button"], [class*="Rating-button"], [class*="star"]');
+    if (items.length > 0 && num <= items.length) {
+      const targetItem = items[num - 1];
+      targetItem.click();
+      targetItem.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return true;
+    }
+
+    return false;
   },
 
   /**
